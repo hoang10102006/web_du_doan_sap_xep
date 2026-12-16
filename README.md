@@ -1,10 +1,24 @@
-# Smart Sort — Model A
+# Smart Sort
 
-Ứng dụng web dự đoán một trong ba thuật toán Quick Sort, Shell Sort, Tim Sort bằng chính mạng neural NumPy đã huấn luyện. Không cần huấn luyện lại, database, API key, React hoặc Node.js nếu deploy qua GitHub.
+Smart Sort gồm ứng dụng dự đoán thuật toán sắp xếp và báo cáo tương tác theo 14 bước nghiên cứu. Dữ liệu, bộ trọng số, scaler, ảnh, ảnh xem trước và phông chữ đều đã nằm trong gói. Ứng dụng dùng FastAPI và NumPy. Toàn bộ giao diện chính dùng HTML, CSS và JavaScript thuần.
 
-## 1. Chạy trên máy tính (khuyến nghị Python 3.13)
+## Đưa lên Vercel
 
-Giải nén ZIP rồi mở thư mục `smart-sort-web`. Nếu máy đã có Python 3.13, Windows có thể chạy `run_local.bat` (hoặc các lệnh bên dưới). Lần đầu cần Internet để cài thư viện.
+1. Giải nén ZIP vào thư mục riêng. Tại thư mục gốc sẽ có `main.py`, `requirements.txt`, `vercel.json`, `.python-version`, `models/`, `templates/` và `lab/`.
+2. Đưa **toàn bộ nội dung sau giải nén** lên repository GitHub. Nếu đang cập nhật dự án cũ, dùng đúng thư mục gốc đã liên kết trên Vercel và cho phép ghi đè các tệp trùng tên. Giữ đúng chữ hoa, chữ thường của các đường dẫn. Tránh đặt thêm một cấp thư mục trong repository.
+3. Với dự án mới, vào [Vercel](https://vercel.com/new), nhập repository và chọn thư mục chứa `main.py` làm **Root Directory**. Preset là **FastAPI**. Giữ nguyên phần cài đặt, lệnh build và thư mục đầu ra mặc định rồi chọn **Deploy**. Không cần API key, cơ sở dữ liệu, Node.js, lệnh tạo dữ liệu hay huấn luyện lại.
+4. Với dự án đã kết nối Git, commit lên nhánh triển khai và xem bản build mới trong mục Deployments.
+5. Sau khi triển khai, mở trang chủ, kiểm tra `/api/health` và thử `/#du-doan`. Mở `/#quy-trinh/3/n` để kiểm tra ảnh phân phối, sau đó vào `/#du-lieu/A/test/all/miss` để kiểm tra bộ lọc 23 mẫu.
+
+Khi tạo một website công khai, khách truy cập có thể xem và tải các CSV đặc trưng cùng ảnh nghiên cứu. Tệp trọng số và scaler đặt ngoài thư mục tĩnh. Có thể dùng repository riêng tư nếu cần giới hạn quyền đọc mã nguồn.
+
+Tài liệu Vercel về [FastAPI](https://vercel.com/docs/frameworks/backend/fastapi) và [Python](https://vercel.com/docs/functions/runtimes/python).
+
+## Chạy trên máy cá nhân
+
+Dùng Python 3.13. Trên Windows chạy `run_local.bat`. Trên Linux hoặc macOS chạy `sh run_local.sh`. Lần đầu cần Internet để cài các thư viện Python. Sau khi Uvicorn khởi động, mở [trang chủ cục bộ](http://127.0.0.1:8000). Giao diện cần API nên hãy mở qua máy chủ này.
+
+Có thể tự tạo môi trường riêng trên Windows bằng các lệnh sau.
 
 ```powershell
 python -m venv .venv
@@ -12,99 +26,59 @@ python -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-Khi thấy Uvicorn running, mở http://127.0.0.1:8000. Nhấn Ctrl+C tại Terminal để dừng.
+## Dùng ứng dụng
 
-Linux/macOS: `sh run_local.sh`.
+| Mục | Đường dẫn | Thao tác |
+| --- | --- | --- |
+| Tổng quan | `/#tong-quan` | Chuyển Accuracy và Loss, trỏ vào đồ thị theo epoch, chọn nhãn ở chú giải để xem dữ liệu. |
+| Quy trình | `/#quy-trinh/1` đến `/#quy-trinh/14` | Chọn bước, cột, so sánh cặp biến, thử Z-score, xem VIF, bảng kiểm định và báo cáo. |
+| Dữ liệu | `/#du-lieu` | Chọn A–D, train/valid/test, lọc nhãn, tìm cột, sắp xếp, phân trang và bấm số hàng để đọc đầy đủ. Số hàng tính từ 1 trong từng CSV sau hàng tiêu đề. |
+| Biểu đồ | `/#bieu-do` | Lọc theo bước, tên hoặc đặc trưng. Bấm ảnh để mở trình xem, chọn tiểu đồ, lăn chuột, kéo, chụm hai ngón hoặc chạm hai lần. Phím ← và → chuyển ảnh, + và − thu phóng, 0 đặt lại, Esc đóng. |
+| Dự đoán | `/#du-doan` | Nhập mảng, tạo một trong bảy dạng mẫu hoặc tải TXT/CSV/JSON. Nhấn Ctrl + Enter để dự đoán. Mở chi tiết 20 đặc trưng hoặc lưu kết quả JSON. |
 
-Không mở trực tiếp `templates/index.html` bằng double-click vì frontend cần API Python.
+Nút **Xuất CSV** lưu toàn bộ các hàng thỏa bộ lọc theo thứ tự đang xem, dùng giá trị gốc của cột đã chọn, kèm `split`, `row` và `label`. Riêng chế độ test của bộ A có thêm `prediction`. Các liên kết CSV dưới bảng tải bản gốc. Bảng hiển thị số theo quy ước tiếng Việt. CSV và dữ liệu nhập dùng dấu chấm cho phần thập phân.
 
-## 2. Deploy miễn phí lên Vercel bằng GitHub
+### Mảng đầu vào và API
 
-1. Đăng nhập https://github.com/new, tạo repository `smart-sort-web`. Chọn Private nếu muốn giữ trọng số riêng tư. Không thêm README khi tạo repo nếu dùng lệnh Git dưới đây.
-2. Đưa toàn bộ nội dung thư mục đã giải nén (không phải nguyên file ZIP, không phải thư mục cha) lên repo. Nếu upload trên web, dùng Add file → Upload files, giữ nguyên thư mục `models` và `templates`; lưu ý cả `.python-version`, `.gitignore`, `.vercelignore`. Có thể dùng Git CLI:
+Mảng số hữu hạn một chiều dài từ 2 đến 100.000, giới hạn yêu cầu 3 MB. Có thể dùng JSON như `[5, -3, 2.5, 8]` hoặc dãy số phân cách bằng dấu phẩy, chấm phẩy hay khoảng trắng. Tệp TXT/CSV chỉ chứa số, không có hàng tiêu đề. JSON cũng hỗ trợ đối tượng có trường `array`. Các CSV đặc trưng đã qua trích xuất có mục đích riêng và không dùng trực tiếp làm mảng đầu vào.
 
-```bash
-git init
-git add .
-git commit -m "Deploy Smart Sort model A"
-git branch -M main
-git remote add origin https://github.com/USERNAME/smart-sort-web.git
-git push -u origin main
-```
+- `GET /api/health` trả trạng thái Model A, kiến trúc và nhãn.
+- `POST /api/predict` nhận `{"array":[5,-3,2.5,8]}`, trả nhãn, điểm Softmax, đặc trưng, số phần tử, thời gian suy luận và cảnh báo.
+- `GET /docs` mở Swagger UI của FastAPI. Riêng trang Swagger mặc định có thể tải tài nguyên từ Internet.
 
-Thay `USERNAME` bằng tài khoản GitHub của bạn. Nếu Git chưa được cài, xem https://git-scm.com/downloads. Nếu Git yêu cầu cấu hình tên/email, làm theo hướng dẫn Git.
+Mô hình dùng số thực 64 bit. Số nguyên quá lớn có thể mất độ chính xác. Tập train có kích thước mảng từ 2 đến 10.000. Khoảng giá trị [−1.000, 1.000] dùng để cảnh báo theo thiết kế ban đầu. CSV đặc trưng không chứa giá trị từng phần tử để kiểm chứng khoảng này. Thời gian trả về tính cho trích xuất và suy luận trên máy chủ. Để đo lợi ích thực tế cần chạy và đo từng thuật toán sắp xếp.
 
-3. Mở https://vercel.com/signup, đăng nhập bằng GitHub và chọn Hobby cho dự án cá nhân phi thương mại.
-4. Mở https://vercel.com/new, Import repository vừa tạo. Nếu không thấy repo, cấp quyền Vercel truy cập repo.
-5. Project Name: `smart-sort` hoặc tên còn trống. Framework Preset: FastAPI. Root Directory: thư mục chứa `main.py` (mặc định `./`). Giữ mặc định Build/Install/Output Directory, không cần Environment Variables. Bấm Deploy.
-6. Mở URL `.vercel.app` mà Vercel cấp. Thử `/api/health` và bấm dự đoán trên trang chủ. Kiểm tra URL production trong cửa sổ ẩn danh nếu cần công khai.
-7. Khi cập nhật code, commit và push vào production branch để Vercel tự deploy bản mới.
+## Kết quả và phạm vi
 
-Gói Hobby có hạn mức tài nguyên và điều khoản phi thương mại. Tên miền phụ thuộc tình trạng còn trống. Không cần mua domain riêng. Không có deployment thực tế nào được tạo sẵn trong ZIP.
+- Bốn bộ dữ liệu dùng chung 15.000 mẫu. A, B, C, D lần lượt có 20, 16, 11, 9 đặc trưng. Mỗi bộ gồm 10.500 hàng train, 2.250 valid và 2.250 test. Chia tập trước khi tính scaler. Thứ tự B9 và B10 trong báo cáo giữ theo đề cương.
+- Phân tích thống kê toàn bộ cột dùng 15.000 hàng. Bảng chuẩn hóa dùng 10.500 mẫu train, độ lệch chuẩn tổng thể của tập train. Hai biểu đồ nhóm giữ và loại ở B6 phản ánh lần sàng lọc trung gian. B8 dùng tiêu đề CSV cuối cùng.
+- Model A có kiến trúc 20–64–32–3, hai tầng ReLU và đầu ra Softmax. Lịch sử có 111 epoch. Validation loss thấp nhất tại epoch 96. Kết quả chạy lại trên các hàng đặc trưng test là 2.227/2.250 đúng, accuracy 98,98% và F1 macro 98,96%.
+- Hai cấu hình 20–32–16–3 và 20–16–8–3 có sơ đồ và số tham số tính theo kích thước tầng. Tài nguyên chưa có kết quả huấn luyện cho hai cấu hình này hoặc các bộ B–D. B14 để trống các chỉ số còn thiếu. Hiện chưa thể kết luận cấu hình nào tốt nhất trong toàn bộ ứng viên.
+- B1 mô tả quy trình đo thời gian gán nhãn và dùng MILP để chọn mẫu. ZIP phục vụ trình bày kết quả và dự đoán. Bên trong không có mảng thô, mã chạy lại bộ sinh, nhật ký bộ giải hoặc chương trình huấn luyện gốc. Chưa thể đối chiếu từ từng mảng gốc đến toàn bộ CSV.
+- Chỉ số test phản ánh mức khớp với nhãn đã đo trên tập này. Điểm Softmax cao không bảo đảm thuật toán chạy nhanh nhất trên mọi máy.
 
-Tài liệu chính thức: https://vercel.com/docs/frameworks/backend/fastapi và https://vercel.com/docs/functions/runtimes/python.
+## Mã nguồn và tài nguyên
 
-## 3. Cấu trúc thư mục
+| Tệp hoặc thư mục | Mục đích |
+| --- | --- |
+| `main.py`, `inference.py`, `features.py` | FastAPI, kiểm tra đầu vào, chuẩn hóa, trích xuất và suy luận NumPy. |
+| `models/` | Hai tệp NPZ của mô hình và scaler. |
+| `templates/index.html` | Khung giao diện và bảng dự đoán. |
+| `lab/app.js`, `lab/research.js` | Điều hướng, tổng quan, đồ thị tương tác, nội dung 14 bước. |
+| `lab/explore.js`, `lab/predict.js` | Trình xem dữ liệu, ảnh, tải xuống và giao diện dự đoán. |
+| `lab/ui.css`, `lab/fonts/` | Giao diện thích ứng và phông Inter kèm giấy phép. |
+| `lab/charts/` | 56 PNG gốc giữ nguyên độ phân giải. |
+| `lab/dataset_A/` đến `lab/dataset_D/` | 12 CSV đặc trưng gốc. |
+| `lab/previews.json` | Ảnh WebP thu nhỏ, chỉ tải khi mở thư viện biểu đồ. |
+| `lab/report.json` | Thống kê, chỉ mục ảnh, dự đoán trên test, 28 CSV báo cáo dưới dạng văn bản và 2 NPY gốc mã hóa Base64. Bảng số liệu gốc ở từng bước cho phép tải lại các tệp. |
+| `tools/prepare.py` | Công cụ bảo trì, đã chạy sẵn. Chạy lại bằng `python tools/prepare.py` để kiểm tra dữ liệu và tính lại các thống kê từ gói. |
+| `tests/` | Kiểm thử API, phép tính, dữ liệu và tài nguyên. |
 
-```
-smart-sort-web/
-├── main.py                # FastAPI, endpoint và kiểm tra đầu vào
-├── inference.py           # Đọc NPZ, chuẩn hóa, forward, softmax
-├── features.py            # 20 đặc trưng
-├── models/
-│   ├── model_A.npz        # File gốc
-│   └── scaler.npz         # File gốc
-├── templates/index.html   # HTML/CSS/JS, không dùng CDN
-├── requirements.txt
-├── requirements-dev.txt
-├── .python-version
-├── vercel.json
-├── .gitignore
-├── .vercelignore
-├── run_local.bat
-├── run_local.sh
-├── tests/test_app.py
-├── TEST_REPORT.md
-└── README.md
-```
+Khi cập nhật tài nguyên cùng cấu trúc, có thể chạy `python tools/prepare.py DUONG_DAN_TAI_NGUYEN --thumbs THU_MUC_WEBP`. Mỗi ảnh WebP xem trước cần có tên gốc giống PNG. Nếu đổi kết quả thí nghiệm, cập nhật mô tả và các chỉ số liên quan trong `lab/research.js`, `lab/explore.js` cùng các kiểm thử. Với một mô hình mới, cần có trọng số, scaler tương thích, đúng thứ tự đặc trưng và ánh xạ nhãn.
 
-## 4. Sử dụng
-
-- Nhập số nguyên, số thực, âm/dương, trùng nhau dưới dạng JSON array hoặc dãy số phân cách bằng dấu phẩy, chấm phẩy, khoảng trắng; phần thập phân dùng dấu chấm. Ví dụ `[49823,93825,6543,-2389745]`.
-- Chọn một trong 7 kiểu mảng mẫu và số phần tử; bấm Tạo mảng.
-- Nhập file TXT/CSV (chỉ chứa số, không có header), JSON array hoặc JSON có trường `array`.
-- Bấm Dự đoán; hiển thị nhãn, ba điểm Softmax, thời gian trích xuất + suy luận trên server và 20 đặc trưng. Tải JSON hoặc sao chép kết quả.
-- Hỗ trợ 2–100.000 phần tử, payload tối đa 3 MB (giới hạn chủ động để phù hợp serverless). Giá trị phải hữu hạn, biểu diễn được bằng float64. JavaScript và NumPy dùng double precision; số nguyên rất lớn có thể mất độ chính xác.
-- Trang có cảnh báo nếu n ngoài 16–9.999 hoặc giá trị ngoài [-1000,1000]. Đây là phạm vi tham chiếu thận trọng dựa trên thiết kế dữ liệu trước đó, không phải kết luận chính xác về miền huấn luyện của file model. Mảng ngoài phạm vi vẫn được dự đoán.
-
-## 5. Mô hình và tính tương thích
-
-File scaler ghi 20 tên đặc trưng và 10.500 mẫu dùng tính scaler. Kiến trúc mạng 20 → 64 → 32 → 3, ReLU/ReLU/Softmax, tổng 3.523 tham số. Nhãn theo code người dùng: 0=quick_sort, 1=shell_sort, 2=tim_sort. Giữ nguyên cả hai NPZ.
-
-Tính trực tiếp 20 đặc trưng bằng NumPy thay vì tạo DataFrame một hàng. Công thức dựa trên các định nghĩa Smart Sort trước đó: ln(n), các đoạn liên tiếp dài nhất, tỷ lệ đoạn / n, tỷ lệ cặp liền kề / (n-1), entropy Shannon cơ số 2 và entropy chuẩn hóa / log2(unique_count) (0 khi unique_count=1). Dùng mean, std và thứ tự cột trong scaler. Không áp dụng thêm transform vì hàm inference người dùng đưa chỉ chuẩn hóa, và scaler chứa thang đo raw tương ứng. Có thể có chênh lệch dấu phẩy động rất nhỏ so với vòng lặp tính entropy gốc.
-
-Chưa có nguyên module `CAC_DAC_TRUNG` và dữ liệu kiểm thử gốc cuối cùng trong upload lần này nên chưa đối chiếu từng dòng với toàn bộ pipeline huấn luyện. Nếu cần xác nhận tính tương đương tuyệt đối, chạy cùng một số mảng trên code gốc rồi so sánh 20 đặc trưng và xác suất (dung sai 1e-10 chẳng hạn). Không có benchmark hoặc tuyên bố về độ chính xác của mô hình trong gói này. Điểm Softmax không phải xác suất đã hiệu chuẩn về tốc độ thực tế.
-
-## 6. API
-
-- GET `/`: giao diện
-- GET `/api/health`: trạng thái và kiến trúc
-- POST `/api/predict`: dự đoán, JSON `{"array":[1,2,3,4]}`
-- GET `/docs`: Swagger UI (trang tài liệu API có thể cần Internet để tải tài nguyên Swagger mặc định)
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/predict -H "Content-Type: application/json" -d '{"array":[1,2,3,4]}'
-```
-
-Kết quả gồm algorithm, confidence, probabilities, array_size, features, inference_ms, warnings, model. `inference_ms` chỉ đo thời gian trích xuất và suy luận, không đo network hoặc tốc độ sắp xếp.
-
-## 7. Kiểm thử
-
-Sau khi cài requirements.txt, cài thêm thư viện kiểm thử:
+Sau khi cài `requirements.txt` trong môi trường ảo, chạy các lệnh kiểm thử dưới đây.
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
-
-Xem TEST_REPORT.md để biết phạm vi kiểm thử đã thực hiện. Chưa kiểm thử build/deploy trực tiếp trên tài khoản Vercel.

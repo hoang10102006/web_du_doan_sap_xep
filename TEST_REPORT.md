@@ -1,10 +1,28 @@
-# Báo cáo kiểm thử gói Smart Sort
+# Phạm vi kiểm thử Smart Sort
 
-Môi trường kiểm thử: Python 3.13, NumPy 2.3.5, FastAPI 0.128.2, Uvicorn 0.48.0.
+## Mô hình và API
 
-- 5 test unittest đều PASS (có nhiều subtest): endpoint trang chủ/health, đoạn liên tiếp, entropy, forward propagation + API, dữ liệu lỗi và giới hạn kích thước.
-- 9 mảng hợp lệ kiểm thử: mảng mẫu người dùng, mảng tăng/giảm 2 phần tử, 100 phần tử giống nhau, tăng/giảm 100 phần tử, ngẫu nhiên 1.500 và 100.000 phần tử, hai số cực lớn hữu hạn. Softmax hữu hạn, tổng xấp xỉ 1, khớp phép tính forward độc lập trên cùng vector đặc trưng.
-- Dữ liệu không hợp lệ được từ chối (mảng rỗng, mảng 1 phần tử, chuỗi, boolean, mảng 2D, null, NaN, Inf, JSON lỗi, mảng quá lớn và payload quá lớn).
-- Chromium/Playwright: kiểm tra giao diện desktop 1440px, mobile 390px không tràn ngang, kết nối health, dự đoán, cảnh báo, dữ liệu lỗi, tạo mảng, tải CSV, bảng đặc trưng, tải JSON, xóa kết quả. Tất cả các bước đã chạy thành công. Do môi trường chặn điều hướng HTTP/HTTPS, test trình duyệt nối fetch với ASGI TestClient thật qua bridge (không dùng dự đoán giả lập); không phải kiểm thử mạng end-to-end. Không kiểm chứng thao tác clipboard trên HTTPS thật.
-- Mảng [49823,93825,6543,-2389745] cho Shell Sort; Quick Sort 0.0022780012285%, Shell Sort 99.9977219987715%, Tim Sort khoảng 1.91e-16%. Đây là đầu ra mô hình trên vector đặc trưng đã triển khai, không phải kết quả benchmark.
-- Chưa thực hiện deployment/build trên Vercel; chưa có toàn bộ module feature extraction cuối cùng và bộ test gốc để xác minh tương đương tuyệt đối với pipeline trên máy người dùng.
+Kiểm thử cục bộ với Python 3.13, NumPy 2.3.5, FastAPI 0.128.2, Uvicorn 0.48.0 và HTTPX 0.28.1. Đã chạy 9 kiểm thử tự động trong thư mục `tests/`. Các bài kiểm thử bao gồm nhiều tình huống nhỏ.
+
+- Trích xuất độ dài đoạn, cặp liền kề, entropy và singleton. Đối chiếu kết quả suy luận với phép nhân ma trận trực tiếp từ trọng số NPZ.
+- Kiểm tra mảng tăng, giảm, toàn phần tử bằng nhau, số âm, số rất lớn, mảng 100.000 phần tử. Từ chối JSON lỗi, chuỗi, boolean, giá trị không hữu hạn, mảng 2 chiều, mảng quá dài và dữ liệu quá 3 MB.
+- Kiểm tra URL giao diện, trạng thái API, tệp CSS, JS, phông chữ, 56 PNG gốc, 56 ảnh xem trước, 28 CSV báo cáo và 2 NPY.
+- Kiểm tra số lượng, thứ tự nhãn và các cột chung trong 12 CSV. Tính lại mean và std trên train, so sánh với scaler. Kiểm tra tương quan, lịch sử 111 epoch và mốc validation loss nhỏ nhất.
+- Đối chiếu mô hình với đủ 2.250 hàng trong `lab/dataset_A/test.csv`. Từng ô của ma trận nhầm lẫn khớp báo cáo.
+
+| Nhãn thật / Dự đoán | Quick Sort | Shell Sort | Tim Sort |
+| --- | ---: | ---: | ---: |
+| Quick Sort | 740 | 8 | 2 |
+| Shell Sort | 6 | 675 | 1 |
+| Tim Sort | 5 | 1 | 812 |
+
+Kết quả đúng 2.227/2.250. Accuracy bằng 98,98%, F1 macro bằng 98,96%. Phép kiểm tra này bắt đầu từ đặc trưng đã lưu trong CSV. Dữ liệu mảng thô của toàn bộ tập test chưa có để kiểm tra lại bước trích xuất từ đầu.
+
+## Trình duyệt và đóng gói
+
+- Chromium chạy kết nối HTTP đến Uvicorn cục bộ. Kiểm tra tương tác ở 1.440 và 390 px, kết hợp rà soát chiều rộng trang từ 320 đến 1.600 px. Các bảng lớn hỗ trợ cuộn ngang trong vùng riêng.
+- Mở 14 bước, xem bảng gốc, chuyển cột, đổi kiến trúc, chuyển Accuracy và Loss, thử Z-score và xem từng nhóm nhầm lẫn. Kiểm tra tìm kiếm ảnh, phóng to tiểu đồ, kéo, chuyển ảnh, tải ảnh và đóng trình xem.
+- Chọn bộ A–D, lọc các tập và nhãn, sắp xếp, chuyển trang, xem hàng, chọn cột, xuất 23 hàng dự đoán sai. Kiểm tra 7 mẫu mảng, nhập TXT, CSV, JSON, sao chép, lưu JSON và xử lý lỗi.
+- Kiểm tra đóng gói cục bộ bằng `@vercel/python` 42.0.0 với chế độ thu thập tài nguyên FastAPI. Xác nhận hàm Python 3.13, hai NPZ, HTML và 79 tệp tĩnh. FastAPI cũng phục vụ trực tiếp tài nguyên từ `/lab` khi không có lớp CDN.
+
+Đây là kiểm thử cục bộ và kiểm tra đầu ra của bộ build. Chưa phát hành lên tài khoản Vercel, kiểm thử đường truyền production hoặc thử trên thiết bị di động vật lý.

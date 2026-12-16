@@ -6,15 +6,19 @@ import math
 import logging
 import numpy as np
 from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 from inference import LABELS, NAMES, predict
 
-app = FastAPI(title='Smart Sort API', version='1.0.0')
+app = FastAPI(title='Smart Sort API', version='2.0.0')
 ROOT = Path(__file__).resolve().parent
 PAGE = (ROOT/'templates/index.html').read_text(encoding='utf-8')
 MAX_N = 100_000
 MAX_BYTES = 3_000_000
+
+# A dedicated static mount can be collected by Vercel and also runs with Uvicorn.
+app.mount('/lab', StaticFiles(directory=ROOT / 'lab'), name='lab')
 
 
 def error(message, status=400):
@@ -54,10 +58,10 @@ def infer(a):
     label, P, features = predict(a)
     elapsed = (perf_counter() - start) * 1000
     warnings = []
-    if len(a) < 16 or len(a) > 9999:
-        warnings.append('Kích thước ngoài khoảng tham chiếu 16–9.999; độ chính xác có thể chưa được kiểm chứng.')
+    if len(a) > 10_000:
+        warnings.append('Tập huấn luyện A có từ 2 đến 10.000 phần tử mỗi mảng. Mảng này dài hơn phạm vi đó.')
     if (a < -1000).any() or (a > 1000).any():
-        warnings.append('Có giá trị ngoài khoảng tham chiếu [-1000, 1000]. Mô hình vẫn dự đoán dựa trên các đặc trưng.')
+        warnings.append('Có số ngoài khoảng tham chiếu [−1.000, 1.000]. Mô hình vẫn dùng đặc trưng thứ tự và tần suất để dự đoán.')
     return {'algorithm':label,'confidence':float(P.max()),
             'probabilities':{k:float(p) for k,p in zip(LABELS,P)},
             'array_size':len(a),'features':features,'inference_ms':elapsed,
